@@ -24,6 +24,7 @@ const GROUPS = [
   { line: [12, 24], base: 16, step: 2, len: 12 },
 ] as const;
 
+const SEEN_ATTR = "data-skills-seen";
 const FIT_MARGIN = 48;
 const PIN_MQ = "(min-width: 1024px) and (min-height: 640px)";
 
@@ -89,6 +90,20 @@ function buildSkills(el: HTMLElement, autoplay: ScrollObserver) {
   };
 
   const tl = createTimeline({ defaults: { ease: "linear" }, autoplay });
+
+  // One-way scrub: the furthest progress ever reached is kept (as a fraction, so it
+  // survives rebuilds on resize). Scrolling back up never rewinds the assembled tags.
+  const seek = tl.seek.bind(tl);
+  tl.seek = ((time: number, muteCallbacks?: boolean) => {
+    const d = tl.duration;
+    if (d > 0) {
+      const seen = Math.max(Number(el.getAttribute(SEEN_ATTR)) || 0, Math.min(1, time / d));
+      el.setAttribute(SEEN_ATTR, String(seen));
+      return seek(seen * d, muteCallbacks);
+    }
+    return seek(time, muteCallbacks);
+  }) as typeof tl.seek;
+
   const add = (
     targets: HTMLElement,
     params: Record<string, unknown>,
