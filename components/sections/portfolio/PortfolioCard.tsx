@@ -11,6 +11,7 @@ export type PortfolioProject = {
   solution: string;
   result: string;
   images?: string[];
+  links?: { label: string; href: string }[];
 };
 
 export default function PortfolioCard({

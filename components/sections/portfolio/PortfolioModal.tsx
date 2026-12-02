@@ -142,6 +142,24 @@ export default function PortfolioModal({
                 </div>
               ))}
             </dl>
+
+            {project.links && project.links.length > 0 && (
+              <ul className="hairline-t flex flex-wrap gap-3 pt-5">
+                {project.links.map((link) => (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-[var(--hairline)] px-4 py-2 text-sm text-accent-bright transition-colors hover:border-accent-bright/50"
+                    >
+                      {link.label}
+                      <span aria-hidden>↗</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </motion.div>
         </motion.div>
       )}

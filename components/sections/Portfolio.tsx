@@ -4,6 +4,91 @@ import SectionHeader from "@/components/ui/SectionHeader";
 
 const PROJECTS: PortfolioProject[] = [
   {
+    slug: "ausbiz-mcp",
+    title: "AusBiz MCP",
+    year: "2026",
+    category: "MCP Integration",
+    stack: ["MCP", "Supabase"],
+    impact: "ABN and GST checks inside Claude, in plain English.",
+    problem:
+      "Verifying an Australian business (ABN) or working out GST means leaving the chat for a government lookup site or a spreadsheet.",
+    solution:
+      "An MCP server that lets AI clients call business verification tools directly: ABN lookup, GST status check, vendor validation and a GST calculator. Supabase backs accounts and usage tracking, with a free plan of 25 calls a month and paid tiers for more.",
+    result:
+      "Ask Claude to check a vendor and get a short, direct answer without switching tabs.",
+    images: [
+      "/images/ausbiz/cover.webp",
+      "/images/ausbiz/install-and-trial.webp",
+      "/images/ausbiz/measure-and-manage.webp",
+      "/images/ausbiz/upgrade-and-scale.webp",
+    ],
+    links: [{ label: "Live site", href: "https://ausbiz-mcp.vercel.app/pricing" }],
+  },
+  {
+    slug: "fimcp",
+    title: "FIMCP",
+    year: "2026",
+    category: "AI Finance Automation",
+    stack: ["Next.js", "Supabase", "MCP", "OAuth", "Claude", "OpenAI Codex"],
+    impact: "A chat-based interface that connects AI clients to your finance tools.",
+    problem:
+      "Finance data lives in separate tools, and AI assistants cannot reach it safely or in a structured way.",
+    solution:
+      "A finance app built around the Model Context Protocol. A Next.js frontend and Supabase backend handle accounts, and OAuth lets Claude and other AI clients connect and ask for approval before changing anything. A fimcp run CLI command and import/export are planned.",
+    result:
+      "Under development. Auth, OAuth connect flow and the landing experience are in place; some features are still planned.",
+    images: [
+      "/images/fimcp/fimcp-auth-pair.webp",
+      "/images/fimcp/fimcp-hero-perspective.webp",
+      "/images/fimcp/fimcp-bento.webp",
+      "/images/fimcp/fimcp-oauth-lineup.webp",
+    ],
+  },
+  {
+    slug: "health-check",
+    title: "Health Check",
+    year: "2026",
+    category: "AI Application",
+    stack: ["LLM Integration", "Structured Data Processing", "AI-powered Analysis"],
+    impact: "Turns raw lab report data into explanations people can understand.",
+    problem:
+      "Lab reports are full of numbers, units and reference ranges that most people find hard to read.",
+    solution:
+      "An LLM is wired into the app workflow to analyze structured health data and explain it in plain language. Users upload a report, check the extracted results, then ask questions about that one report. This project does not use RAG, embeddings or a vector database.",
+    result:
+      "Raw results become clear explanations, and the extracted data can be verified before any question is asked.",
+    images: [
+      "/images/health-check/01-hero.webp",
+      "/images/health-check/02-collage.webp",
+      "/images/health-check/03-layered.webp",
+      "/images/health-check/04-autentikasi.webp",
+      "/images/health-check/05-bento-fitur.webp",
+      "/images/health-check/06-keputusan-desain.webp",
+    ],
+  },
+  {
+    slug: "franneshot",
+    title: "Franneshot",
+    year: "2026",
+    category: "SaaS",
+    stack: ["Next.js", "React", "Client-side Image Processing"],
+    impact: "Professional device mockups from a screenshot, right in the browser.",
+    problem:
+      "Making a clean device mockup usually means a design tool, or uploading screenshots to a server.",
+    solution:
+      "A browser-based app: upload an image, pick from 16 device frames, adjust layout with zoom and tilt, start from 8 templates, and export PNG up to 3x. Image processing runs entirely client-side.",
+    result:
+      "High-resolution mockups in a few clicks, and screenshots never leave the user's device.",
+    images: [
+      "/images/franneshot/franneshot-1x.webp",
+      "/images/franneshot/thumbnail.webp",
+    ],
+    links: [
+      { label: "Live site", href: "https://franneshot.vercel.app" },
+      { label: "GitHub", href: "https://github.com/haafiidzh/frameshot" },
+    ],
+  },
+  {
     slug: "notion-property-automation",
     title: "Chat Based Notion Property Automation",
     year: "2026",
@@ -60,7 +145,7 @@ export default function Portfolio() {
     <section id="projects" className="px-6 py-28 md:px-10 md:py-40">
       <div className="mx-auto max-w-7xl">
         <SectionHeader
-          index="03"
+          index="02"
           eyebrow="Projects"
           title="Selected work."
           lede="Open any case study for the full problem → solution → result breakdown."
