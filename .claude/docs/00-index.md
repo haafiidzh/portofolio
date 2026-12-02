@@ -13,6 +13,7 @@ Personal portfolio site (Next.js 16 + Tailwind v4 + anime.js v4) for Hafidz — 
 | [07-prd-scroll-driven-animation.md](07-prd-scroll-driven-animation.md) | PRD v0.3: scroll-driven animation under content-freeze, incl. Services Stacking Cards + Services CTA (E2). Built phases committed; partially superseded by 08 | PM |
 | [08-prd-dramatic-scroll-experience.md](08-prd-dramatic-scroll-experience.md) | PRD **v0.2 — owner decisions recorded, ready for implementation brief**: dramatic, animejs-style scroll scenes under content principle v2, Lenis smooth scroll (desktop), UI/UX spec §17 with PM rulings §16; supersedes parts of 07 (08 §4) | PM (UI/UX §17) |
 | [09-brief-scroll-phase-0-1.md](09-brief-scroll-phase-0-1.md) | Developer brief for PRD 08 Phase 0a (audit tooling), 0b (motion gate, scene hook, Lenis), 1 (About pilot) | PM |
+| [10-spec-hero-redesign.md](10-spec-hero-redesign.md) | Hero redesign spec v0.1: cut-out portrait overlapping a serif-italic role line, lilac glow, layout/motion/exit scene, QA criteria, dev work order. Records owner release of the Hero content freeze (to be logged in 08) | UI/UX (PM review) |
 
 Agents: `.claude/agents/pm.md`, `ui-ux.md`, `developer.md`, `qa.md`.
 

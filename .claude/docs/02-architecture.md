@@ -22,7 +22,7 @@ Missing: backend/API routes, database, CMS, analytics, test runner, CI, `robots`
 
 ```
 app/
-  layout.tsx        Root layout: font, metadata, AmbientBackground, ScrollProgress, Nav, Footer
+  layout.tsx        Root layout: fonts (Inter + Instrument Serif italic), metadata, AmbientBackground, ScrollProgress, Nav, Footer
   page.tsx          Single page: Hero, About, Services, Portfolio, Skills, Contact (Experience commented out)
   globals.css       Palette, typography (.display-*, .eyebrow, .lede), .card, ambient bg, reduced-motion
 components/
@@ -43,8 +43,8 @@ Navigation = hash anchors (`#about`, `#services`, `#projects`, `#skills`, `#cont
 
 1. **One-shot reveal** — `ui/Reveal.tsx` + `ui/useRevealOnEnter.ts`
    Children marked `data-reveal` are pre-hidden (opacity 0, translateY) in a layout effect, then played by anime.js (`outExpo`, stagger) when the root enters the viewport. Triggers: `IntersectionObserver` + scroll/resize check + 6 s failsafe timer (content must never stay invisible). Deliberately does **not** use `onScroll()` autoplay because it can freeze half-played on fast scrolls (rationale in the hook's header comment). Elements already above the viewport are revealed instantly.
-2. **Scroll-bound** — `HeroObject` (layered SVG, `onScroll` with `sync: 0.35`), `ScrollProgress` (bar width), `ExperienceLine` (line-draw). Playback is tied to scroll position and is reversible.
-3. **Mount-time entrance** — `HeroCopy` (above the fold, time-based stagger).
+2. **Scroll-bound** — Hero exit scene (`Hero.tsx`: one `createTimeline` + `useScrollScene`, moves only `[data-hero-portrait]` and `[data-hero-glow]`), `ScrollProgress` (bar width), `ExperienceLine` (line-draw). Playback is tied to scroll position and is reversible.
+3. **Mount-time entrance** — Hero (above the fold): pure CSS `@keyframes` under `html.motion-ok` (no JS, nothing opacity-prehidden on h1/portrait, LCP-safe). Hero marquee loop is CSS too.
 
 All respect `prefers-reduced-motion` (content cleared/shown immediately; CSS keyframes disabled in `globals.css`).
 
@@ -52,7 +52,7 @@ All respect `prefers-reduced-motion` (content cleared/shown immediately; CSS key
 
 `layout/MorphScene.tsx` → `next/dynamic` (`ssr:false`) → `morph/MorphCanvas` (R3F `Canvas`, dpr [1,1.5]) → `MorphBlob` (`Sphere` + `MeshDistortMaterial`). `useScrollMorph` interpolates parameters (color, distort, scale, posX, opacity) between sections (`hero`, `services`, `experience`, `portfolio`, `contact`); `useMouseParallax` adds parallax. Desktop ≥768px and no reduced-motion → canvas; otherwise → blurred CSS blob.
 
-**Status: code is complete but `MorphScene` is not imported anywhere** → no 3D is active in production. The hero uses 2D SVG (`HeroObject`). three/R3F/drei remain in `package.json` (they stay out of the bundle while unimported).
+**Status: code is complete but `MorphScene` is not imported anywhere** → no 3D is active in production. The Hero uses a photo + CSS glow (no SVG object). three/R3F/drei remain in `package.json` (they stay out of the bundle while unimported).
 
 ## Data & content
 
@@ -86,4 +86,4 @@ All content is **hardcoded** as constants inside section components (`PROJECTS` 
 
 ## Code that exists but is not mounted (dead code)
 
-`MorphScene` + `morph/*`, `sections/Experience` (+ `experience/*`, commented out in `page.tsx`; its import triggers an unused warning), `sections/services/ServiceCard` & `ServiceIcon` (Services is now a row list, not cards), `hero/HeroPortrait`, `hero/HeroBackground` & `HeroFallback` (not imported).
+`MorphScene` + `morph/*`, `sections/Experience` (+ `experience/*`, commented out in `page.tsx`; its import triggers an unused warning), `sections/services/ServiceCard` & `ServiceIcon` (Services is now a row list, not cards). (Hero redesign 2026-12-02 deleted `HeroObject`, `HeroBackground`, `HeroFallback` and replaced the unused stickman `HeroPortrait` with the photo component.)

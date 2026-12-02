@@ -9,8 +9,8 @@ Analyzed 2026-10-12, last PM update 2026-10-12 (HEAD `8317e70`, branch `feature/
 | Positioning: Fractional CTO | Freelance **AI Full-Stack Engineer** (RAG, chatbots, automation) | Positioning pivot — brief not updated (**owner decision open**, P0 #3) |
 | Warm/spa mood, `#1C1815` + sage/terracotta | Dark purple `#08060c` + `#4B0082` | Diverged (**owner decision open**, P0 #3) |
 | Motion feel: calm, spa-like | **Dramatic, animejs-like** scroll (pins, staged disclosure, Lenis on desktop) | **Owner decision 2026-10-12** (PRD 08 O7): dramatic wins for motion; colors/atmosphere unchanged |
-| Separate display font | Inter only | Not done |
-| Hero 3D "wow" | Layered 2D SVG; 3D blob written but not mounted | Diverged |
+| Separate display font | Inter + Instrument Serif italic (Hero role line only) | Partial (spec 10 D3) |
+| Hero 3D "wow" | Cut-out portrait + serif-italic role line + lilac glow + tools marquee (spec 10); 3D blob written but not mounted | Diverged (owner-approved redesign 2026-12-02) |
 | Services: cards + 3D icons | Stacking Cards (sticky), no icons | Diverged (owner keeps Stacking Cards) |
 | Experience timeline (line-draw) | Built, **commented out** in `page.tsx` | Disabled |
 | Portfolio hover tilt | Hover `-translate-y`, no tilt | Partial |
@@ -47,12 +47,12 @@ HEAD `8317e70`: `tsc --noEmit` clean. `eslint` **0 errors, 4 warnings** (T6, 2×
 |---|---|---|
 | P1 | ~~Fake contact form~~ **Resolved**: form sends via Resend; owner-verified manually 2026-10-12 | — |
 | P2 | No social proof (testimonials, client logos) | Low conversion |
-| P3 | Claims "3+ Years shipping", "30+ Products delivered" (Hero `dl`): **owner confirmed 2026-10-12 there is no documentation** to back them; only 3 case studies, all "2026" | Credibility |
+| P3 | ~~Claims "3+ Years shipping", "30+ Products delivered" (Hero `dl`)~~ **Resolved 2026-12-02**: stats removed in the Hero redesign (spec 10 D4, option c); Hero now says "3 case studies" (real count) | Credibility |
 | P4 | Invoice case study categorized "Health platform" (mismatch) | Sloppy impression |
 | P5 | RAG case study uses mockups, not real screenshots; no numbers/demo link | Weak proof |
 | P6 | Minimal metadata: no OG image, `robots`, `sitemap`, canonical, JSON-LD | Poor SEO/share preview |
 | P7 | No WhatsApp CTA (target market likely Indonesia) | Contact friction |
-| P8 | Inconsistent copy tone (lowercase hero, informal 👋 About, formal brief) | Brand voice |
+| P8 | Inconsistent copy tone (~~lowercase hero~~ fixed in Hero redesign, informal 👋 About, formal brief) | Brand voice |
 | P9 | Personal email in plaintext in 3 places | Spam (low) |
 | P10 | No analytics | Nothing measurable |
 | P11 | Nav has no Experience/Testimonials link; section index 04 missing | Minor |
@@ -75,7 +75,7 @@ Scale: **P0** blocks the site's purpose (getting clients) · **P1** required bef
 5. Social proof (P2): at least 3 real testimonials — **needed from owner**; if none yet, strengthen case studies instead.
 6. Fix case studies (P4, P5): category, concrete metrics, demo/GitHub links, real screenshots — **assets needed from owner**.
 7. Metadata & SEO (P6): OG image, `sitemap.ts`, `robots.ts`, canonical, JSON-LD `Person`.
-8. **Hero stats "3+ Years" / "30+ Products" (P3)** — owner has no documentation (2026-10-12). Options for the owner: (a) provide proof (dated projects, client list, GitHub/portfolio count), (b) replace with verifiable facts (e.g. number of case studies shown, years since first shipped project with a date), (c) remove the `dl`. **Needs owner choice + exact wording.** Content change → own commit + new content baseline (`content-baseline-v3`). Until then PRD 08 forbids any motion/emphasis on these stats.
+8. **[RESOLVED 2026-12-02 via Hero redesign, stats removed; content baseline v3 refresh pending owner OK]** **Hero stats "3+ Years" / "30+ Products" (P3)** — owner has no documentation (2026-10-12). Options for the owner: (a) provide proof (dated projects, client list, GitHub/portfolio count), (b) replace with verifiable facts (e.g. number of case studies shown, years since first shipped project with a date), (c) remove the `dl`. **Needs owner choice + exact wording.** Content change → own commit + new content baseline (`content-baseline-v3`). Until then PRD 08 forbids any motion/emphasis on these stats.
 9. Run Lighthouse mobile + a11y (muted-text contrast); record scores here. — *Partial: performance baseline recorded (perf 90 median, LCP 3564 ms, CLS 0, TBT 91 ms, localhost). Still to do: accessibility/SEO/best-practices, re-run after 4 and 7.*
 
 ### P2 — improvements

@@ -23,7 +23,9 @@ Hardcoded hex outside the tokens: `#7a5c8e` and siblings in `MorphBlob`/`useScro
 
 ## Typography
 
-One family: **Inter** (400/500/600/700). `--font-display` is only an alias of `--font-sans`.
+Body/UI family: **Inter** (400/500/600/700). `--font-display` is only an alias of `--font-sans`. One extra face, **Instrument Serif italic 400** (`next/font/google`, `--font-instrument`, theme token `--font-serif`), used **only** for the Hero role line (line 2 of the h1); do not use it elsewhere.
+
+Hero type (docs/10 §1.3): `.hero-title__l1` Inter 600, lh .95, ls -.04em, `--l1` = `clamp(2.5rem, 8vw, 4.5rem)` (<1024) / `clamp(2.75rem, min(7vw, 12svh), 7rem)`; `.hero-title__l2` serif italic, lh 1, ls -.02em, `--l2` = `clamp(2.75rem, 11vw, 6rem)` two lines (<1024) / `clamp(3.25rem, min(9vw, 15svh, (100vw - 5rem) / 10), 9.5rem)` one line. Both are `--foreground`. `.display-xl` is no longer used by the Hero. Portrait geometry (`--portrait-h`, overlap margin, `--glow-y`) derives from `--l1/--l2` on `#hero` in `globals.css`; compact portrait height uses `100svh - 25rem` (spec had 24rem, 1rem tighter so the primary CTA stays inside 360x640).
 
 The Motto marquee band (`components/sections/Motto.tsx`) uses Inter uppercase (700 static, 800 + .03em tracking in motion; variable font, no extra file) with a "lilac pearl jelly" fill in motion mode only (per-`.motto-text` gradient + background-clip:text, two drop-shadows, no animation besides the track transform; flat #f4f1f8 for reduced-motion/forced-colors; tokens `--motto-bg-top/-bottom/-extrude`) sized so caps (~0.73em) fill ~73% of the band: group `line-height .8` + `padding-block .1em` makes band height = 1em; motion font-size `clamp(6.9rem, 16vw, 14rem)`. Motto tokens: `--motto-bg` (= `--accent-deep` #2e004f, "deep violet"), `--motto-fg` (= `--foreground` #f4f1f8, 15.3:1), `--motto-accent` (= `--accent-bright` #a97bea star separators, 5.5:1). Band vs page is only 1.18:1, so `.motto` has `border-block: 1px solid rgb(169 123 234 / .25)` for the edge.  loop is gated by `html.motion-ok`, track is `data-ambient`.
 
@@ -49,7 +51,6 @@ The Motto marquee band (`components/sections/Motto.tsx`) uses Inter uppercase (7
 ## Known inconsistencies
 
 - Section index in the UI: About 01, Services 02, Projects 03, Experience 04 (hidden), Skills 05, Contact 06 → the visible sequence skips 04 (01,02,03,05,06).
-- Hero copy is lowercase ("i help founders…") while the rest of the site uses standard sentences.
 - `muted-foreground` (#9b93a8) contrast on 12px text (`text-xs`) needs a WCAG AA check.
 - Modal uses `bg-muted` (token **does not exist**) → image background is undefined.
 

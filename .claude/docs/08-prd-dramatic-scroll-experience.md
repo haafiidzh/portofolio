@@ -352,7 +352,9 @@ Each phase = one PR, mergeable alone; site complete and passing all gates after 
 | O7 | Dramatic vs "calm spa" | **Dramatic wins for motion**; colors/atmosphere unchanged (K8). |
 | O8 | Tag `content-baseline-v2` | **Done** — tag on `8317e70` (created with owner approval). |
 
-Still open with the owner (outside this PRD): positioning and palette (04 P0 #3); Hero stats proof or replacement (04 #8).
+Still open with the owner (outside this PRD): positioning and palette (04 P0 #3).
+
+**Update 2026-12-02 — Hero content freeze released (owner, spec [10](10-spec-hero-redesign.md) D1).** Applies to the Hero only. Supersedes: **K4** "static modes byte-for-byte frozen" for `#hero` (new Hero baseline = `content-baseline-v3`, refresh needs owner OK), **PD7 / §17 Q8–Q9** (HeroObject and its exit scene are removed; the new exit scene moves only the portrait + glow wrappers), **O4 / G9 / 04 #8** (stats `dl` removed, no unverifiable claim remains). **K5 and M9 stay in force:** the Hero is not pinned and Hero text, CTAs, proof strip and marquee never move during scroll. Other sections: unchanged.
 
 ## 16. PM rulings on UI/UX input (§17)
 
