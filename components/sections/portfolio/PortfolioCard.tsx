@@ -11,6 +11,9 @@ export type PortfolioProject = {
   solution: string;
   result: string;
   images?: string[];
+  /** Desktop fan only (docs/11): square-crop source (default images[0]) and its object-position. */
+  fanImage?: string;
+  fanPosition?: string;
   links?: { label: string; href: string }[];
 };
 

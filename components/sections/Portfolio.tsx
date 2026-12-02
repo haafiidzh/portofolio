@@ -16,6 +16,7 @@ const PROJECTS: PortfolioProject[] = [
       "An MCP server that lets AI clients call business verification tools directly: ABN lookup, GST status check, vendor validation and a GST calculator. Supabase backs accounts and usage tracking, with a free plan of 25 calls a month and paid tiers for more.",
     result:
       "Ask Claude to check a vendor and get a short, direct answer without switching tabs.",
+    fanPosition: "100% 50%",
     images: [
       "/images/ausbiz/cover.webp",
       "/images/ausbiz/install-and-trial.webp",
@@ -37,6 +38,7 @@ const PROJECTS: PortfolioProject[] = [
       "A finance app built around the Model Context Protocol. A Next.js frontend and Supabase backend handle accounts, and OAuth lets Claude and other AI clients connect and ask for approval before changing anything. A fimcp run CLI command and import/export are planned.",
     result:
       "Under development. Auth, OAuth connect flow and the landing experience are in place; some features are still planned.",
+    fanPosition: "85% 50%",
     images: [
       "/images/fimcp/fimcp-auth-pair.webp",
       "/images/fimcp/fimcp-hero-perspective.webp",
@@ -57,6 +59,7 @@ const PROJECTS: PortfolioProject[] = [
       "An LLM is wired into the app workflow to analyze structured health data and explain it in plain language. Users upload a report, check the extracted results, then ask questions about that one report. This project does not use RAG, embeddings or a vector database.",
     result:
       "Raw results become clear explanations, and the extracted data can be verified before any question is asked.",
+    fanPosition: "8% 50%",
     images: [
       "/images/health-check/01-hero.webp",
       "/images/health-check/02-collage.webp",
@@ -79,6 +82,7 @@ const PROJECTS: PortfolioProject[] = [
       "A browser-based app: upload an image, pick from 16 device frames, adjust layout with zoom and tilt, start from 8 templates, and export PNG up to 3x. Image processing runs entirely client-side.",
     result:
       "High-resolution mockups in a few clicks, and screenshots never leave the user's device.",
+    fanPosition: "50% 50%",
     images: [
       "/images/franneshot/franneshot-1x.webp",
       "/images/franneshot/thumbnail.webp",
@@ -100,6 +104,8 @@ const PROJECTS: PortfolioProject[] = [
     solution:
       "An automation designed to monitor Notion tickets. This workflow is triggered by a webhook integrated with a Notion API token, executing a pre-configured flow to update property data as needed.",
     result: "Property data is updated automatically, reducing manual effort and improving efficiency.",
+    fanImage: "/images/Image Porto - 3.jpeg",
+    fanPosition: "75% 50%",
     images: [
       "/images/Image Porto - 4.jpeg", 
       "/images/Image Porto - 1.jpeg", 
@@ -119,6 +125,7 @@ const PROJECTS: PortfolioProject[] = [
     solution:
       "An automation system designed to record invoice data from photo inputs. The workflow integrates with Telegram, which serves as the channel for submitting invoices. It utilizes a free AI model from Gemini (Gemini-Flash-3) for analysis, and the recorded data is subsequently saved to a spreadsheet.",
     result: "Invoice data is recorded automatically, reducing manual effort and improving efficiency. Free AI model from Gemini (Gemini-Flash-3) for analysis.",
+    fanPosition: "50% 50%",
     images: ["/images/Image Porto - Invoice.jpeg"],
   },
   {
@@ -133,6 +140,8 @@ const PROJECTS: PortfolioProject[] = [
     solution:
       "Type question. System finds matching segments across library. Tap timestamp, video plays from exact moment.",
     result: "Find answer in 2 minutes instead of 2 hours. No scrubbing through videos.",
+    fanImage: "/images/web-portfolio-mockup_10.png",
+    fanPosition: "50% 50%",
     images: [
       "/images/web-portfolio-mockup_11.png",
       "/images/web-portfolio-mockup_10.png",

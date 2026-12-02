@@ -199,9 +199,14 @@ export default function PortfolioFan({
                   }
                 }}
               >
-                {project.images?.[0] && (
+                {(project.fanImage ?? project.images?.[0]) && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={project.images[0]} alt="" loading="lazy" />
+                  <img
+                    src={project.fanImage ?? project.images?.[0]}
+                    alt=""
+                    loading="lazy"
+                    style={{ objectPosition: project.fanPosition ?? "50% 50%" }}
+                  />
                 )}
                 <button
                   type="button"

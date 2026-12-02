@@ -627,15 +627,33 @@ html.motion-ok .pf-card-wrap:focus-within .pf-card-float {
   opacity: 0;
   transform: translate(-50%);
 }
+/* Two veils. ::before = heavy, inactive strips only (keeps the vertical title readable over any image);
+   ::after = light, always on: thin top veil for the eyebrow, bottom veil for title + line. UI screenshots
+   are not photos, so the active card must not be dimmed (docs/11 §7). */
+.pf-fan-card::before,
 .pf-fan-card::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+.pf-fan-card::before {
   background: linear-gradient(
     color-mix(in srgb, var(--background) 80%, transparent),
     color-mix(in srgb, var(--background) 15%, transparent) 35%,
     color-mix(in srgb, var(--background) 95%, transparent)
+  );
+  transition: opacity var(--carousel-duration) var(--fan-ease);
+}
+.pf-fan-card.is-active::before {
+  opacity: 0;
+}
+.pf-fan-card::after {
+  background: linear-gradient(
+    color-mix(in srgb, var(--background) 45%, transparent),
+    transparent 22%,
+    transparent 52%,
+    color-mix(in srgb, var(--background) 92%, transparent)
   );
 }
 .pf-fan-card img {
@@ -644,10 +662,16 @@ html.motion-ok .pf-card-wrap:focus-within .pf-card-float {
   max-width: none;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s var(--fan-ease), filter 0.2s var(--fan-ease);
+  /* Strips show the middle of the picture, not its left edge (which is mostly cropped text). */
+  transform: translateX(calc((var(--fan-peek) - var(--fan-card-size)) / 2));
+  transition: transform var(--carousel-duration) var(--fan-ease);
 }
 .pf-fan-card.is-active img {
-  transform: scale(1.25);
+  transform: none;
+}
+.pf-fan[data-carousel-phase="resetting"] .pf-fan-card img,
+.pf-fan[data-carousel-phase="resetting"] .pf-fan-card::before {
+  transition: none;
 }
 .pf-fan-card-link,
 .pf-fan-card-selector {
@@ -764,6 +788,7 @@ html.motion-ok .pf-card-wrap:focus-within .pf-card-float {
 }
 @media (prefers-reduced-motion: reduce) {
   .pf-fan-card,
+  .pf-fan-card::before,
   .pf-fan-card img,
   .pf-fan-card-cta,
   .pf-fan[data-intro-phase] .pf-fan-card {
