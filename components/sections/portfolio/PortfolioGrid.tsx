@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createTimeline, type ScrollObserver } from "animejs";
 import PortfolioCard, { type PortfolioProject } from "./PortfolioCard";
 import PortfolioModal from "./PortfolioModal";
-import { useScrollScene, type SceneMetrics } from "@/components/ui/useScrollScene";
+import PortfolioPager from "./PortfolioPager";
+import { useMediaQuery } from "@/components/sections/hero/useMediaQuery";
+import { SCENE_REBUILD_EVENT, useScrollScene, type SceneMetrics } from "@/components/ui/useScrollScene";
 import { SCRUB_SYNC } from "@/components/ui/useScrollScrub";
 
 /**
@@ -90,7 +92,27 @@ export default function PortfolioGrid({
   projects: PortfolioProject[];
 }) {
   const [active, setActive] = useState<PortfolioProject | null>(null);
+  const [requestedPage, setPage] = useState(0);
   const gridRef = useRef<HTMLDivElement>(null);
+
+  // At most 3 cards on screen: 3 (desktop), 2 (tablet), 1 (mobile). Server render = 3.
+  const isMobile = useMediaQuery("(max-width: 767px)");
+  const isTablet = useMediaQuery("(min-width: 768px) and (max-width: 1023px)");
+  const pageSize = isMobile ? 1 : isTablet ? 2 : 3;
+  const pageCount = Math.max(1, Math.ceil(projects.length / pageSize));
+  const page = Math.min(requestedPage, pageCount - 1);
+  const start = page * pageSize;
+  const visible = projects.slice(start, start + pageSize);
+
+  // New cards mount on every page change: rebuild the scene so it targets them.
+  const firstRun = useRef(true);
+  useEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
+    gridRef.current?.dispatchEvent(new Event(SCENE_REBUILD_EVENT));
+  }, [page, pageSize]);
 
   useScrollScene(gridRef, {
     fallbackSync: SCRUB_SYNC.water,
@@ -109,7 +131,7 @@ export default function PortfolioGrid({
         data-scene="portfolio"
         className="pf-grid grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3"
       >
-        {projects.map((project) => (
+        {visible.map((project) => (
           <PortfolioCard
             key={project.slug}
             project={project}
@@ -117,6 +139,14 @@ export default function PortfolioGrid({
           />
         ))}
       </div>
+      <PortfolioPager
+        page={page}
+        pageCount={pageCount}
+        from={start + 1}
+        to={start + visible.length}
+        total={projects.length}
+        onChange={setPage}
+      />
       <PortfolioModal project={active} onClose={() => setActive(null)} />
     </>
   );
