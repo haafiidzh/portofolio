@@ -62,6 +62,10 @@ All content is **hardcoded** as constants inside section components (`PROJECTS` 
 
 `ContactForm.tsx` (client) POSTs JSON to `app/api/contact/route.ts`, which validates (required, length caps, email regex, honeypot field `website`) and sends mail through the Resend REST API (plain `fetch`, no dependency) to `kusumahaafiidzh@gmail.com`, with `reply_to` set to the visitor. States: sending / error (`role="alert"`) / success. Env: `RESEND_API_KEY` (required), `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` (optional) — see `.env.example`. Without a verified domain, Resend only delivers to the email the Resend account was registered with.
 
+## Portfolio fan (desktop) — docs/11
+
+`Portfolio.tsx` renders `portfolio/PortfolioShowcase.tsx`, which owns the modal state and renders **both** `PortfolioFan` (`hidden lg:block`, ≥1024px) and `PortfolioGrid` (`lg:hidden`, paginated 3/2/1 + scene C) — CSS toggles, no JS media switch, so no hydration flash/CLS. `PortfolioFan` = accordion carousel re-implemented from Agora's Use Cases: list rendered 3× (`data-carousel-copy` -1/0/1), state `{activeCard, origin, shift, phase idle|moving|resetting}` + `intro waiting|first|settled` (IntersectionObserver .16); geometry is pure CSS (`.pf-fan*` in `globals.css`, `--carousel-offset/-side/-count`, `--fan-peek` via `cqw`). Arrow keys move, focus follows the active card, `prefers-reduced-motion` = instant. `PortfolioGrid` skips its scroll scene when it is `display:none`.
+
 ## Portfolio modal
 
 `PortfolioGrid` stores the selected project → `PortfolioModal` (framer-motion `AnimatePresence`; backdrop click / Esc / ← → for the gallery). Uses raw `<img>` (not `next/image`).
