@@ -15,6 +15,7 @@ Personal portfolio site (Next.js 16 + Tailwind v4 + anime.js v4) for Hafidz — 
 | [09-brief-scroll-phase-0-1.md](09-brief-scroll-phase-0-1.md) | Developer brief for PRD 08 Phase 0a (audit tooling), 0b (motion gate, scene hook, Lenis), 1 (About pilot) | PM |
 | [10-spec-hero-redesign.md](10-spec-hero-redesign.md) | Hero redesign spec v0.1: cut-out portrait overlapping a serif-italic role line, lilac glow, layout/motion/exit scene, QA criteria, dev work order. Records owner release of the Hero content freeze (to be logged in 08) | UI/UX (PM review) |
 | [11-brief-portfolio-fan.md](11-brief-portfolio-fan.md) | Brief + implementation record: desktop Portfolio rebuilt as an Agora-style accordion "fan" carousel (≥1024px), grid kept below; mechanics, mapping, acceptance criteria, risks | PM / Developer |
+| [12-spec-skills-request-trace.md](12-spec-skills-request-trace.md) | Skills redesign spec v0.1: "Request Trace" rail + dot through four stations, why lines, "Left out on purpose" row; reuses the existing pinned scene; acceptance criteria | PM / UI/UX |
 
 Agents: `.claude/agents/pm.md`, `ui-ux.md`, `developer.md`, `qa.md`.
 
