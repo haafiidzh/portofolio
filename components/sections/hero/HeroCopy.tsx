@@ -1,94 +1,93 @@
-"use client";
+import Image from "next/image";
+import type { ReactNode } from "react";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
-import { animate, stagger } from "animejs";
+// Case-study covers (first image of each project in Portfolio.tsx), shown as tiny proof thumbnails.
+const PROOF_THUMBS = [
+  "/images/Image Porto - 4.jpeg",
+  "/images/Image Porto - Invoice.jpeg",
+  "/images/web-portfolio-mockup_11.png",
+];
 
-const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? useLayoutEffect : useEffect;
-
-export default function HeroCopy() {
-  const root = useRef<HTMLDivElement>(null);
-
-  // Hero is above the fold, so this entrance is time-based (plays on mount);
-  // everything below the fold uses the scroll-bound <Reveal /> instead.
-  useIsomorphicLayoutEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const targets = Array.from(el.querySelectorAll<HTMLElement>("[data-hero]"));
-    for (const t of targets) {
-      t.style.opacity = "0";
-      t.style.transform = "translateY(28px)";
-    }
-
-    const animation = animate(targets, {
-      opacity: [0, 1],
-      translateY: [28, 0],
-      duration: 1100,
-      ease: "outExpo",
-      delay: stagger(110, { start: 120 }),
-    });
-
-    return () => {
-      animation.revert();
-      for (const t of targets) {
-        t.style.opacity = "";
-        t.style.transform = "";
-      }
-    };
-  }, []);
-
+/**
+ * Hero text pieces. Fragment of grid items: placement lives in globals.css
+ * (.hero-grid areas), DOM order is the reading order. `portrait` slots in
+ * after the pill. Static markup only: the entrance is CSS (html.motion-ok),
+ * so nothing here is hidden until JS runs (LCP).
+ */
+export default function HeroCopy({ portrait }: { portrait: ReactNode }) {
   return (
-    <div ref={root} className="flex max-w-3xl flex-col items-start">
-      <p data-hero className="eyebrow">
-        Freelance · AI Full-Stack Engineer
-      </p>
-
-      <h1 data-hero className="display-xl mt-6 text-foreground">
-        Calm systems,
-        <br />
-        <span className="text-accent-bright">sharp execution.</span>
+    <>
+      <h1 data-hero className="hero-title">
+        <span className="hero-title__l1">Hi, I&apos;m Hafidz</span>
+        <span className="sr-only">, </span>{" "}
+        <span className="hero-title__l2">
+          AI Full-Stack <br className="lg:hidden" />
+          Engineer
+        </span>
       </h1>
 
-      <p data-hero className="lede mt-8 max-w-xl">
-        i help founders ship production-grade products. architecture, delivery, discipline.
-        {/* I help founders ship production-grade products — architecture,
-        delivery, and the engineering discipline that keeps them running. */}
+      <p data-hero className="hero-pill">
+        <span className="hero-pill__dot" aria-hidden />
+        Available for freelance projects
       </p>
 
-      <div data-hero className="mt-10 flex flex-wrap items-center gap-4">
+      {portrait}
+
+      <p data-hero className="hero-desc">
+        I help founders ship production-grade products: architecture, delivery, and the
+        engineering discipline that keeps them running.
+      </p>
+
+      <div data-hero className="hero-cta">
         <a
           href="#projects"
-          className="rounded-full bg-accent px-7 py-3.5 text-sm font-medium text-accent-foreground transition-colors duration-300 hover:bg-accent-mid"
+          className="group inline-flex h-12 items-center gap-3 rounded-full bg-accent pl-2 pr-6 text-sm font-medium text-accent-foreground transition-[background-color,transform] duration-300 hover:bg-accent-mid active:scale-[0.98]"
         >
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-white/10">
+            <svg
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+              className="transition-transform duration-200 group-hover:translate-x-[3px] motion-reduce:transition-none"
+            >
+              <path d="M3 8h10M9 4l4 4-4 4" />
+            </svg>
+          </span>
           View my work
         </a>
         <a
           href="#contact"
-          className="rounded-full border border-[var(--hairline)] px-7 py-3.5 text-sm font-medium text-foreground transition-colors duration-300 hover:border-accent-bright/50 hover:text-accent-bright"
+          className="inline-flex h-12 items-center rounded-full border border-[var(--hairline)] px-6 text-sm font-medium text-foreground transition-colors duration-300 hover:border-accent-bright/50 hover:text-accent-bright"
         >
           Start a conversation
         </a>
       </div>
 
-      <dl
-        data-hero
-        className="mt-16 flex flex-wrap gap-x-12 gap-y-6 text-sm"
-      >
-        {[
-          ["3+", "Years shipping"],
-          ["30+", "Products delivered"],
-          // ["5 Stars", "Client rat"],
-        ].map(([value, label]) => (
-          <div key={label}>
-            <dt className="text-2xl font-semibold tracking-tight text-foreground">
-              {value}
-            </dt>
-            <dd className="mt-1 text-muted-foreground">{label}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+      <div data-hero className="hero-proof">
+        <div className="hero-proof__thumbs" aria-hidden>
+          {PROOF_THUMBS.map((src) => (
+            <Image
+              key={src}
+              src={src}
+              alt=""
+              width={36}
+              height={36}
+              sizes="36px"
+              className="hero-proof__thumb"
+            />
+          ))}
+        </div>
+        <p>
+          <span className="hero-proof__title block">3 case studies</span>
+          <span className="hero-proof__sub block">AI chatbot · automation workflows</span>
+        </p>
+      </div>
+    </>
   );
 }

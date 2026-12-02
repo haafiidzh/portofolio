@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Instrument_Serif } from "next/font/google";
 import AmbientBackground from "@/components/layout/AmbientBackground";
 import Nav from "@/components/layout/Nav";
 import Footer from "@/components/layout/Footer";
@@ -15,15 +15,24 @@ const fontSans = Inter({
   display: "swap",
 });
 
+// Hero role line only (docs/10-spec-hero-redesign.md D3): one static italic style, no other use.
+const fontSerif = Instrument_Serif({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  weight: "400",
+  style: "italic",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Hafidz — AI Full-Stack Engineer",
+  title: "Hafidz | AI Full-Stack Engineer",
   description:
     "AI full-stack engineer. Building calm, durable software from Semarang.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${fontSans.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${fontSans.variable} ${fontSerif.variable} h-full antialiased`}>
       <head>
         <script
           dangerouslySetInnerHTML={{

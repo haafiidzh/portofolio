@@ -43,6 +43,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --font-sans: var(--font-sans);
   --font-display: var(--font-sans);
+  --font-serif: var(--font-instrument);
 }
 
 html {
@@ -555,13 +556,450 @@ html.motion-ok .pf-card-wrap:focus-within .pf-card-float {
   }
 }
 
-/* ---------- Hero exit scene (PRD 08 §17.B) ----------
-   Only while the scene is built. The object drifts/scales beyond its column, so
-   clip horizontally (never `hidden`) and promote it just for the scene. */
-#hero[data-hero-live] {
-  overflow-x: clip;
+/* ==========================================================================
+   Hero (docs/10-spec-hero-redesign.md). Two modes: compact (<1024, centered
+   stack) and split (>=1024, portrait centre, UI in side columns). Geometry is
+   driven by the vars on #hero: the portrait height derives from the type sizes
+   so the head always lands on the same part of line 2 (§3.3).
+   Entrance = CSS keyframes under html.motion-ok (never opacity-prehide h1 or
+   portrait: both are LCP candidates). Exit scene writes only to the OUTER
+   [data-hero-portrait] / [data-hero-glow] wrappers (Hero.tsx).
+   ========================================================================== */
+#hero {
+  --hero-top: calc(var(--nav-h) + clamp(1rem, 3svh, 2.5rem));
+  --l1: clamp(2.5rem, 8vw, 4.5rem);
+  --l2: clamp(2.75rem, 11vw, 6rem);
+  --marquee-h: 3.5rem;
+  --portrait-h: clamp(15rem, calc(100svh - 25rem), min(30rem, 104vw));
+  --portrait-w: calc(var(--portrait-h) * 0.75);
+  /* ≈ head centre: top of line 1 + line 1 + upper part of line 2 + share of the portrait */
+  --glow-y: calc(var(--hero-top) + var(--l1) * 0.95 + var(--l2) * 0.55 + var(--portrait-h) * 0.12);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding-top: var(--hero-top);
+  overflow: clip; /* clip (not hidden): no scroll container; the portrait can never paint over About */
 }
-#hero[data-hero-live] [data-hero-object] {
+.hero-stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end; /* spare height on tall screens goes above the headline */
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "pill" "title" "photo" "desc" "cta" "proof";
+  justify-items: center;
+  text-align: center;
+}
+
+.hero-glow-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(34% 30% at 50% var(--glow-y), color-mix(in srgb, var(--accent-bright) 30%, transparent) 0%, transparent 100%),
+    radial-gradient(60% 50% at 50% var(--glow-y), color-mix(in srgb, var(--accent-mid) 24%, transparent) 0%, transparent 100%);
+}
+
+.hero-title {
+  grid-area: title;
+  position: relative;
+  z-index: 10;
+  margin: 0;
+  color: var(--foreground);
+}
+.hero-title__l1 {
+  position: relative;
+  z-index: 1; /* wins hit-tests on the 1px boundary shared with line 2 */
+  display: block;
+  font-size: var(--l1);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.hero-title__l2 {
+  display: block;
+  font-family: var(--font-instrument), ui-serif, Georgia, "Times New Roman", serif;
+  font-size: var(--l2);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.hero-pill {
+  grid-area: pill;
+  position: relative;
+  z-index: 30;
+  display: inline-flex;
+  height: 2.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap; /* at 1024 it may exceed its 250px column into the 2rem gap, never wrap */
+  color: var(--foreground);
+}
+.hero-pill__dot {
+  position: relative;
+  height: 0.5rem;
+  width: 0.5rem;
+  border-radius: 9999px;
+  background: var(--accent-bright);
+}
+.hero-pill__dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent-bright);
+  opacity: 0;
+}
+
+.hero-portrait {
+  grid-area: photo;
+  position: relative;
+  z-index: 20;
+  width: var(--portrait-w);
+  height: var(--portrait-h);
+  /* hair top lands 0.55 em below the top of line 2's last line box (§3.3) */
+  margin-top: calc(-1 * (var(--l2) * 0.45 + var(--portrait-h) * 0.05));
+  pointer-events: none;
+}
+.hero-portrait__img {
+  display: block;
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  translate: 4% 0; /* individual property: does not clash with the entrance transform */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgb(0 0 0 / 0.55) 74%, rgb(0 0 0 / 0.15) 86%, transparent 94%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 58%, rgb(0 0 0 / 0.55) 74%, rgb(0 0 0 / 0.15) 86%, transparent 94%);
+}
+
+.hero-desc {
+  grid-area: desc;
+  position: relative;
+  z-index: 30;
+  max-width: 22rem;
+  margin: calc(var(--portrait-h) * -0.06) 0 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+.hero-cta {
+  grid-area: cta;
+  position: relative;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.hero-proof {
+  grid-area: proof;
+  position: relative;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  text-align: left;
+}
+.hero-proof__thumbs {
+  display: flex;
+  flex-shrink: 0;
+}
+.hero-proof__thumb {
+  flex-shrink: 0;
+  height: 2.25rem;
+  width: 2.25rem;
+  border-radius: 9999px;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px var(--background);
+}
+.hero-proof__thumb + .hero-proof__thumb {
+  margin-left: -0.625rem;
+}
+.hero-proof__title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.hero-proof__sub {
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+@media (min-width: 768px) {
+  .hero-proof {
+    display: flex;
+  }
+}
+
+/* Marquee: static + clipped by default; loops only under html.motion-ok. */
+.hero-marquee {
+  position: relative;
+  z-index: 30;
+  height: var(--marquee-h);
+  overflow: hidden;
+  border-top: 1px solid var(--hairline);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.hero-marquee__track {
+  display: flex;
+  height: 100%;
+  width: max-content;
+}
+.hero-marquee__group {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 0 0 10vw; /* static mode: first item starts clear of the edge mask */
+  list-style: none;
+}
+.hero-marquee__item {
+  display: flex;
+  align-items: center;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+}
+.hero-marquee__item::after {
+  content: "";
+  height: 0.375rem;
+  width: 0.375rem;
+  margin-inline: 1.5rem;
+  background: color-mix(in srgb, var(--accent-bright) 60%, transparent);
+  transform: rotate(45deg);
+}
+.hero-marquee__group[aria-hidden="true"] {
+  display: none;
+}
+@keyframes hero-marquee-loop {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+html.motion-ok .hero-marquee__group {
+  padding-left: 0;
+  min-width: 100vw; /* one group is always wider than the viewport: no gap at the loop seam */
+  justify-content: space-around;
+}
+html.motion-ok .hero-marquee__group[aria-hidden="true"] {
+  display: flex;
+}
+html.motion-ok .hero-marquee__track {
+  animation: hero-marquee-loop 35s linear infinite;
+}
+@media (hover: hover) and (pointer: fine) {
+  html.motion-ok .hero-marquee:hover .hero-marquee__track {
+    animation-play-state: paused;
+  }
+}
+
+/* Split: portrait centre, copy in the side columns. */
+@media (min-width: 1024px) {
+  #hero {
+    --l1: clamp(2.75rem, min(7vw, 12svh), 7rem);
+    --l2: clamp(3.25rem, min(9vw, 15svh, calc((100vw - 5rem) / 10)), 9.5rem);
+    --marquee-h: 4.5rem;
+    /* portrait bottom lands on the marquee top; the min wins on short screens (section grows, AC-7) */
+    --portrait-h: clamp(
+      22rem,
+      calc((100svh - var(--hero-top) - var(--l1) * 0.95 - var(--l2) - var(--marquee-h) + var(--l2) * 0.45) / 0.95),
+      min(52rem, 50.67vw)
+    );
+    --shoulder: 0.22;
+  }
+  .hero-grid {
+    grid-template-columns: 1fr var(--portrait-w) 1fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "title title title"
+      "pill photo desc"
+      "proof photo cta";
+    column-gap: 2rem;
+    justify-items: stretch;
+    text-align: left;
+  }
+  .hero-title {
+    text-align: center;
+  }
+  .hero-title__l2 {
+    white-space: nowrap;
+  }
+  .hero-portrait {
+    align-self: end;
+    justify-self: center;
+  }
+  .hero-pill {
+    align-self: start;
+    justify-self: start;
+    margin: calc(var(--portrait-h) * var(--shoulder)) 0 0;
+  }
+  .hero-desc {
+    align-self: start;
+    justify-self: end;
+    max-width: 21rem;
+    margin: calc(var(--portrait-h) * var(--shoulder)) 0 1rem;
+    font-size: 1.0625rem;
+  }
+  .hero-proof {
+    align-self: end;
+    justify-self: start;
+    margin-top: 0;
+    padding-bottom: clamp(1.5rem, 5svh, 3.5rem);
+  }
+  .hero-cta {
+    align-self: end;
+    justify-self: end;
+    flex-direction: column;
+    align-items: flex-end;
+    margin-top: 0;
+    padding-bottom: clamp(1.5rem, 5svh, 3.5rem);
+  }
+  .hero-marquee__item {
+    font-size: 1rem;
+  }
+  html.motion-ok .hero-marquee__track {
+    animation-duration: 45s;
+  }
+}
+@media (min-width: 1024px) and (max-height: 659px) {
+  #hero {
+    --shoulder: 0.12;
+  }
+}
+
+/* Entrance (docs/10 §7.1): transforms/opacity only, final state = natural state. */
+@keyframes hero-rise-text {
+  from {
+    transform: translateY(0.3em);
+  }
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hero-portrait-in {
+  from {
+    transform: translateY(4%) scale(1.03);
+  }
+}
+@keyframes hero-portrait-in-compact {
+  from {
+    transform: translateY(4%);
+  }
+}
+@keyframes hero-dot-ring {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+html.motion-ok {
+  --hero-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+html.motion-ok .hero-glow {
+  animation: hero-fade 1200ms ease-out backwards;
+}
+html.motion-ok .hero-title__l1 {
+  animation: hero-rise-text 720ms var(--hero-ease) backwards;
+}
+html.motion-ok .hero-title__l2 {
+  animation: hero-rise-text 720ms var(--hero-ease) 64ms backwards;
+}
+html.motion-ok .hero-portrait__img {
+  animation: hero-portrait-in-compact 880ms var(--hero-ease) 96ms backwards;
+}
+html.motion-ok .hero-pill {
+  animation: hero-rise 560ms var(--hero-ease) 288ms backwards;
+}
+html.motion-ok .hero-desc {
+  animation: hero-rise 560ms var(--hero-ease) 352ms backwards;
+}
+html.motion-ok .hero-cta {
+  animation: hero-rise 560ms var(--hero-ease) 416ms backwards;
+}
+html.motion-ok .hero-proof {
+  animation: hero-rise 560ms var(--hero-ease) 480ms backwards;
+}
+html.motion-ok .hero-marquee {
+  animation: hero-fade 640ms ease-out 544ms backwards;
+}
+html.motion-ok .hero-pill__dot::after {
+  animation: hero-dot-ring 2400ms ease-out infinite;
+}
+@media (min-width: 1024px) {
+  html.motion-ok .hero-title__l1 {
+    animation-duration: 900ms;
+  }
+  html.motion-ok .hero-title__l2 {
+    animation-duration: 900ms;
+    animation-delay: 80ms;
+  }
+  html.motion-ok .hero-portrait__img {
+    animation: hero-portrait-in 1100ms var(--hero-ease) 120ms backwards;
+  }
+  html.motion-ok .hero-pill {
+    animation-duration: 700ms;
+    animation-delay: 360ms;
+  }
+  html.motion-ok .hero-desc {
+    animation-duration: 700ms;
+    animation-delay: 440ms;
+  }
+  html.motion-ok .hero-cta {
+    animation-duration: 700ms;
+    animation-delay: 520ms;
+  }
+  html.motion-ok .hero-proof {
+    animation-duration: 700ms;
+    animation-delay: 600ms;
+  }
+  html.motion-ok .hero-marquee {
+    animation-duration: 800ms;
+    animation-delay: 680ms;
+  }
+}
+@media (forced-colors: active) {
+  .hero-glow-wrap {
+    display: none;
+  }
+  .hero-pill {
+    border-color: CanvasText;
+  }
+}
+/* Exit scene (Hero.tsx): promote the two moving wrappers only while it is built. */
+#hero[data-hero-live] [data-hero-portrait],
+#hero[data-hero-live] [data-hero-glow] {
   will-change: transform, opacity;
 }
 
