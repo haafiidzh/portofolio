@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { CTA_PILL_CLASS } from "@/components/ui/ctaPill";
 
 const LINKS = [
-  { href: "#about", label: "About" },
   { href: "#services", label: "Services" },
   { href: "#projects", label: "Projects" },
   { href: "#skills", label: "Skills" },
@@ -107,7 +106,7 @@ export default function Nav() {
           aria-label="Toggle menu"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="flex h-9 w-9 flex-col items-center justify-center gap-1.5 md:hidden"
+          className="flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--surface)]/60 transition-colors duration-300 hover:border-accent-bright/40 motion-reduce:transition-none md:hidden"
         >
           <span
             className={`h-px w-5 bg-foreground transition-transform duration-300 ${

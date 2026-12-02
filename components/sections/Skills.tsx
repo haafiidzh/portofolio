@@ -26,7 +26,7 @@ export default function Skills() {
     <SkillsScene>
       <div className="mx-auto max-w-7xl">
         <SectionHeader
-          index="05"
+          index="03"
           eyebrow="Skills"
           title="The stack I reach for."
           lede="Deliberately narrow. I'd rather go deep on tools that stay boring under load than collect logos."

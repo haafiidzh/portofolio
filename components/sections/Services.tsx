@@ -40,7 +40,7 @@ export default function Services() {
         {/* One sticky unit (header + CTA); tier rules live in globals.css. */}
         <div className="services-intro lg:col-span-5">
           <SectionHeader
-            index="02"
+            index="01"
             eyebrow="Services"
             title="What I take off your plate."
             lede="Four ways to work together. Each one is scoped, priced, and time-boxed before anything starts."

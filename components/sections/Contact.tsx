@@ -8,7 +8,7 @@ export default function Contact() {
     <section id="contact" className="px-6 py-28 md:px-10 md:py-40">
       <div className="mx-auto max-w-7xl">
         <SectionHeader
-          index="06"
+          index="04"
           eyebrow="Contact"
           title="Tell me what you're building."
           lede="A short note is enough. I reply within a day or two with next steps or an honest no."
