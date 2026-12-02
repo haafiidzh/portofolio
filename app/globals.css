@@ -513,6 +513,52 @@ body {
   transform: scaleX(var(--draw, 1));
 }
 
+/* Request-trace rail (spec 12 §4). --rail (0..1) is tweened by the scene on .skills-stations and
+   defaults to 1 so static modes show the fully drawn rail; the dot only exists while the scene is live.
+   Rail and dot are decorative (aria-hidden); the node reuses the row's --draw. */
+.skills-stations {
+  position: relative;
+}
+.skills-rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--accent-bright) 45%, transparent);
+  transform-origin: top;
+  transform: scaleY(var(--rail, 1));
+  pointer-events: none;
+}
+.skills-dot {
+  position: absolute;
+  left: 0;
+  top: calc(var(--rail, 1) * 100%);
+  width: 9px;
+  height: 9px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--accent-bright);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-bright) 22%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+#skills[data-scene-live] .skills-dot {
+  opacity: 1;
+}
+.skills-node {
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--accent-bright);
+  background: var(--background);
+  transform: scale(var(--draw, 1));
+  pointer-events: none;
+}
+
 /* ---------- Portfolio scene (PRD 08 §17.E, Q15) ----------
    A Tab-focused card is final within 200 ms wherever the scrub is; the timeline keeps
    writing inline styles underneath and takes over again when focus leaves. */

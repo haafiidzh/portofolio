@@ -10,7 +10,7 @@ import { SKILLS_SCENE_MQ } from "./sceneQuery";
  * Skills scene "stack assembles" (PRD 08 §17.F, stages K1-K5). The rows block
  * is pinned (CSS sticky, globals.css) and the tags converge into their rows
  * group by group; the accent hairline of each row is drawn by the timeline
- * (`--draw`). Below D, or when the rows do not fit the viewport, the rows are
+ * (`--draw`), the request-trace rail by `--rail` (spec 12). Below D, or when the rows do not fit the viewport, the rows are
  * unpinned and each row assembles as it passes (Q19). Timeline length equals the
  * section's scroll range (1 ms = 1 px), stages are placed at build time.
  * Nothing is built under reduced motion / short viewports.
@@ -58,8 +58,9 @@ export default function SkillsScene({ children }: { children: ReactNode }) {
 function buildSkills(el: HTMLElement, autoplay: ScrollObserver) {
   const pin = el.querySelector<HTMLElement>("[data-scene-pin]");
   const track = el.querySelector<HTMLElement>(".skills-track");
+  const stations = el.querySelector<HTMLElement>(".skills-stations");
   const rows = Array.from(el.querySelectorAll<HTMLElement>(".skills-row"));
-  if (!pin || !track || rows.length === 0) return { revert() {} };
+  if (!pin || !track || !stations || rows.length === 0) return { revert() {} };
 
   // Fit check (Q18): pin only if the rows block fits below the Nav. Done before
   // any measuring because dropping the pin removes the track spacer.
@@ -117,9 +118,32 @@ function buildSkills(el: HTMLElement, autoplay: ScrollObserver) {
   const pinTop = pinned ? parseFloat(getComputedStyle(pin).top) || 0 : 0;
   const pinStart = docTop(track) - pinTop;
 
+  // Request-trace rail + dot (spec 12 §4): first hairline start -> last hairline end (unpinned: first
+  // row's start -> last row's draw end).
+  init(stations, { "--rail": "0" });
+  if (pinned) {
+    add(
+      stations,
+      { "--rail": [0, 1] },
+      pinStart + GROUPS[0].line[0] * vhs,
+      pinStart + GROUPS[GROUPS.length - 1].line[1] * vhs
+    );
+  } else {
+    const last = rows[rows.length - 1];
+    const lastA = topAt(last, 0.95);
+    add(
+      stations,
+      { "--rail": [0, 1] },
+      topAt(rows[0], 0.95),
+      lastA + 0.3 * (topAt(last, 0.55) - lastA)
+    );
+  }
+
   rows.forEach((row, g) => {
     const tags = Array.from(row.querySelectorAll<HTMLElement>("[data-tag]"));
+    const why = row.querySelector<HTMLElement>("[data-skills-why]");
     init(row, { "--draw": "0" });
+    if (why) init(why, { opacity: "0" });
 
     if (pinned) {
       const k = GROUPS[Math.min(g, GROUPS.length - 1)];
@@ -152,6 +176,8 @@ function buildSkills(el: HTMLElement, autoplay: ScrollObserver) {
           endY
         );
         add(t, { opacity: [0, 1] }, startY, startY + 0.4 * (endY - startY));
+        // The why line arrives with the row's first tag.
+        if (j === 0 && why) add(why, { opacity: [0, 1] }, startY, startY + 0.4 * (endY - startY));
       });
     } else {
       // Unpinned per row (Q19): row top @ 95% -> @ 55%; line first 30%, tags ripple left to right.
@@ -166,6 +192,7 @@ function buildSkills(el: HTMLElement, autoplay: ScrollObserver) {
         const end = start + 0.2 * span;
         init(t, { opacity: "0", transform: `translateX(${sign * dx}px) translateY(${dy}px)` });
         add(t, { translateX: [sign * dx, 0], translateY: [dy, 0], opacity: [0, 1] }, start, end);
+        if (j === 0 && why) add(why, { opacity: [0, 1] }, start, end);
       });
     }
   });

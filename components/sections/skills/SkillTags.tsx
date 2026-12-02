@@ -12,11 +12,17 @@ import { SKILLS_SCENE_MQ } from "./sceneQuery";
  * 55 for a slower ripple. Scale + fade run together for a soft "pop".
  */
 export default function SkillTags({
+  index,
+  hop,
   label,
   items,
+  why,
 }: {
+  index: string;
+  hop: string;
   label: string;
   items: string[];
+  why: string;
 }) {
   const row = useRef<HTMLDivElement>(null);
 
@@ -44,20 +50,34 @@ export default function SkillTags({
   return (
     <div
       ref={row}
-      className="hairline-t skills-row grid grid-cols-1 gap-5 py-8 md:grid-cols-[200px_1fr] md:gap-10"
+      className="hairline-t skills-row grid grid-cols-1 gap-5 py-8 pl-7 md:grid-cols-[200px_1fr] md:gap-10 md:pl-10"
     >
-      <p className="eyebrow pt-1">{label}</p>
-      <ul className="flex flex-wrap gap-2.5">
-        {items.map((item) => (
-          <li
-            key={item}
-            data-tag
-            className="rounded-full border border-[var(--hairline)] bg-[var(--surface)]/70 px-4 py-2 text-sm text-foreground transition-colors duration-300 hover:border-accent-bright/40 hover:bg-accent/25"
-          >
-            {item}
-          </li>
-        ))}
-      </ul>
+      <span aria-hidden className="skills-node" />
+      <div className="pt-1">
+        <p className="text-xs font-medium text-accent-bright">
+          {index} · {hop}
+        </p>
+        <p className="eyebrow mt-1.5">{label}</p>
+      </div>
+      <div>
+        <ul className="flex flex-wrap gap-2.5">
+          {items.map((item) => (
+            <li
+              key={item}
+              data-tag
+              className="rounded-full border border-[var(--hairline)] bg-[var(--surface)]/70 px-4 py-2 text-sm text-foreground transition-colors duration-300 hover:border-accent-bright/40 hover:bg-accent/25"
+            >
+              {item}
+            </li>
+          ))}
+        </ul>
+        <p
+          data-skills-why
+          className="mt-5 max-w-xl text-sm leading-relaxed text-muted-foreground"
+        >
+          {why}
+        </p>
+      </div>
     </div>
   );
 }
