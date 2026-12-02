@@ -73,3 +73,9 @@ Hidden branch costs: `display:none` removes it from the a11y tree, Ctrl+F and la
 - **Image crops:** square 560px crop of 16:9 / 4:3 mockups; strips show the left part of the image. Per-project `objectPosition` can be added later if a crop looks bad.
 - Long titles (e.g. "Chat Based Notion Property Automation") wrap to 3–4 lines at `3rem`; check in QA.
 - Only the active card is reachable by pointer/keyboard besides the strips; the Portfolio modal still needs its own focus return (unchanged, pre-existing).
+
+## 7. Thumbnail tuning (after first review, 2026-12-02)
+
+Problem: square crop of 16:9 / 4:3 UI screenshots + Agora's `scale(1.25)` + heavy overlay made the active card show cut-off mockups and stray text fragments; strips showed the left edge of the picture (random text).
+
+Fixes (CSS + data, no new assets): (A) no zoom on the active image; (B) two veils: light always-on (thin top, bottom behind title) and the heavy Agora gradient only on inactive strips (`::before`, fades out when active); (C) strip images are shifted by `(peek - size) / 2` so strips show the **middle** of the picture; (D) optional `fanImage` / `fanPosition` on `PortfolioProject`, set per project in `Portfolio.tsx` (Notion automation uses `Image Porto - 3`, RAG chatbot `mockup_10`, others `images[0]` with a tuned `object-position`). Still open: dedicated 1:1 fan thumbnails (option F) if any crop is judged weak.
