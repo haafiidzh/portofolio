@@ -44,7 +44,7 @@ export default function ContactForm() {
       >
         <p className="display-md text-foreground">Got it.</p>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Thanks for reaching out — I&apos;ll come back to you within a couple
+          Thanks for reaching out. I&apos;ll come back to you within a couple
           of days.
         </p>
       </div>

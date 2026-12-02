@@ -4,21 +4,21 @@ import SectionHeader from "@/components/ui/SectionHeader";
 
 const EXPERIENCE = [
   {
-    period: "2023 — Present",
+    period: "2023 to Present",
     role: "AI Full-Stack Engineer",
     company: "Various early-stage startups",
     description:
       "Own technical strategy across 3 concurrent teams, from architecture decisions to hands-on shipping.",
   },
   {
-    period: "2020 — 2023",
+    period: "2020 to 2023",
     role: "Lead Full-Stack Engineer",
     company: "Growth-stage SaaS",
     description:
       "Scaled the core platform through a 10x user growth period without a rewrite.",
   },
   {
-    period: "2017 — 2020",
+    period: "2017 to 2020",
     role: "Full-Stack Engineer",
     company: "Product studio",
     description:

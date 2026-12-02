@@ -46,8 +46,8 @@ export default function About() {
             </p>
             <p data-reveal className="lede mt-6">
               I work as a fractional CTO and hands-on full-stack engineer. That
-              means I own the technical strategy — architecture, hiring,
-              roadmap, risk — and I stay close enough to the code to write the
+              means I own the technical strategy: architecture, hiring,
+              roadmap, risk. I also stay close enough to the code to write the
               hard parts myself. No slide decks handed off to someone else to
               implement.
             </p>
