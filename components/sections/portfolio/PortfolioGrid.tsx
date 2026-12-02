@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createTimeline, type ScrollObserver } from "animejs";
 import PortfolioCard, { type PortfolioProject } from "./PortfolioCard";
-import PortfolioModal from "./PortfolioModal";
 import PortfolioPager from "./PortfolioPager";
 import { useMediaQuery } from "@/components/sections/hero/useMediaQuery";
 import { SCENE_REBUILD_EVENT, useScrollScene, type SceneMetrics } from "@/components/ui/useScrollScene";
@@ -88,10 +87,11 @@ function buildPortfolio(grid: HTMLElement, autoplay: ScrollObserver, metrics: Sc
 
 export default function PortfolioGrid({
   projects,
+  onOpen,
 }: {
   projects: PortfolioProject[];
+  onOpen: (project: PortfolioProject) => void;
 }) {
-  const [active, setActive] = useState<PortfolioProject | null>(null);
   const [requestedPage, setPage] = useState(0);
   const gridRef = useRef<HTMLDivElement>(null);
 
@@ -120,6 +120,8 @@ export default function PortfolioGrid({
     leave: "top bottom",
     build: (el, autoplay, metrics) => {
       if (!window.matchMedia(PORTFOLIO_SCENE_MQ).matches) return { revert() {} };
+      // Desktop shows the fan instead (docs/11): the grid is display:none from 1024px up.
+      if (el.getClientRects().length === 0) return { revert() {} };
       return buildPortfolio(el, autoplay, metrics);
     },
   });
@@ -135,7 +137,7 @@ export default function PortfolioGrid({
           <PortfolioCard
             key={project.slug}
             project={project}
-            onOpen={setActive}
+            onOpen={onOpen}
           />
         ))}
       </div>
@@ -147,7 +149,6 @@ export default function PortfolioGrid({
         total={projects.length}
         onChange={setPage}
       />
-      <PortfolioModal project={active} onClose={() => setActive(null)} />
     </>
   );
 }

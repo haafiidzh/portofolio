@@ -556,6 +556,226 @@ html.motion-ok .pf-card-wrap:focus-within .pf-card-float {
   }
 }
 
+/* ---------- Portfolio fan (docs/11-brief-portfolio-fan.md) ----------
+   Desktop only (the wrapper is `hidden lg:block`). Card position = --carousel-offset / --carousel-side set by
+   PortfolioFan; the track is a size container so --fan-peek can use cqw. Colors come from site tokens. */
+.pf-fan {
+  --fan-card-size: clamp(320px, 40vw, 560px);
+  --fan-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --fan-peek: max(
+    28px,
+    calc((100cqw - var(--fan-card-size) - var(--carousel-count) * 8px) / var(--carousel-count))
+  );
+  width: 100%;
+  isolation: isolate;
+  margin: 32px auto 0;
+  padding: 24px 24px 64px;
+  overflow: hidden;
+}
+.pf-fan-track {
+  position: relative;
+  width: 100%;
+  height: var(--fan-card-size);
+  container-type: inline-size;
+}
+.pf-fan[data-intro-phase="waiting"] .pf-fan-track {
+  opacity: 0;
+  transform: translateY(28px);
+}
+.pf-fan[data-intro-phase="first"] .pf-fan-track,
+.pf-fan[data-intro-phase="settled"] .pf-fan-track {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.52s var(--fan-ease), transform 0.52s var(--fan-ease);
+}
+.pf-fan-card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--fan-peek);
+  height: var(--fan-card-size);
+  overflow: hidden;
+  color: var(--foreground);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 0;
+  box-shadow: 0 18px 36px rgb(0 0 0 / 0.26);
+  transform: translateX(
+    calc(
+      -50% + var(--carousel-side) * (var(--fan-card-size) / 2 - var(--fan-peek) / 2) +
+        var(--carousel-offset) * (var(--fan-peek) + 8px)
+    )
+  );
+  transition:
+    width var(--carousel-duration) var(--fan-ease),
+    transform var(--carousel-duration) var(--fan-ease),
+    opacity 0.3s var(--fan-ease);
+}
+.pf-fan-card.is-active {
+  z-index: 1;
+  width: var(--fan-card-size);
+  transform: translate(-50%);
+}
+.pf-fan[data-carousel-phase="resetting"] .pf-fan-card {
+  transition: none;
+}
+.pf-fan[data-carousel-phase="moving"] .pf-fan-card-link {
+  pointer-events: none;
+}
+.pf-fan[data-intro-phase="waiting"] .pf-fan-card:not(.is-active),
+.pf-fan[data-intro-phase="first"] .pf-fan-card:not(.is-active) {
+  opacity: 0;
+  transform: translate(-50%);
+}
+.pf-fan-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    color-mix(in srgb, var(--background) 80%, transparent),
+    color-mix(in srgb, var(--background) 15%, transparent) 35%,
+    color-mix(in srgb, var(--background) 95%, transparent)
+  );
+}
+.pf-fan-card img {
+  display: block;
+  width: var(--fan-card-size);
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s var(--fan-ease), filter 0.2s var(--fan-ease);
+}
+.pf-fan-card.is-active img {
+  transform: scale(1.25);
+}
+.pf-fan-card-link,
+.pf-fan-card-selector {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.pf-fan-card:not(.is-active) .pf-fan-card-link,
+.pf-fan-card.is-active .pf-fan-card-selector {
+  display: none;
+}
+.pf-fan-card-link:focus-visible,
+.pf-fan-card-selector:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: -5px;
+}
+.pf-fan-card-tab {
+  position: absolute;
+  top: 24px;
+  right: 12px;
+  max-height: calc(100% - 48px);
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: clamp(1.4rem, 1.65vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.08;
+  text-shadow: 0 1px 4px rgb(0 0 0);
+}
+.pf-fan-card-detail {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: var(--fan-card-size);
+  pointer-events: none;
+}
+.pf-fan-card:not(.is-active) .pf-fan-card-detail {
+  display: none;
+}
+.pf-fan-card-header {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pf-fan-card-eyebrow {
+  min-width: 0;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.pf-fan-card-copy {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  right: 24px;
+  display: grid;
+  gap: 8px;
+}
+.pf-fan-card-copy h3 {
+  margin: 0;
+  font-size: clamp(2.1rem, 3vw, 3rem);
+  font-weight: 500;
+  line-height: 1.08;
+}
+.pf-fan-card-copy p {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--foreground) 72%, transparent);
+}
+.pf-fan-card-cta {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  padding-bottom: 4px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  border-bottom: 1px solid;
+  opacity: 0;
+  transform: translate(12px);
+  transition: opacity 0.2s var(--fan-ease), transform 0.2s var(--fan-ease);
+}
+.pf-fan-card-link:focus-visible .pf-fan-card-cta {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) {
+  .pf-fan-card-link:hover .pf-fan-card-cta {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (hover: none) {
+  .pf-fan-card-cta {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-fan-card,
+  .pf-fan-card img,
+  .pf-fan-card-cta,
+  .pf-fan[data-intro-phase] .pf-fan-card {
+    transition: none;
+  }
+  .pf-fan[data-intro-phase] .pf-fan-track {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* ==========================================================================
    Hero (docs/10-spec-hero-redesign.md). Two modes: compact (<1024, centered
    stack) and split (>=1024, portrait centre, UI in side columns). Geometry is

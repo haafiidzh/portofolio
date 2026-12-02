@@ -1,4 +1,4 @@
-import PortfolioGrid from "./portfolio/PortfolioGrid";
+import PortfolioShowcase from "./portfolio/PortfolioShowcase";
 import type { PortfolioProject } from "./portfolio/PortfolioCard";
 import SectionHeader from "@/components/ui/SectionHeader";
 
@@ -150,7 +150,7 @@ export default function Portfolio() {
           title="Selected work."
           lede="Open any case study for the full problem → solution → result breakdown."
         />
-        <PortfolioGrid projects={PROJECTS} />
+        <PortfolioShowcase projects={PROJECTS} />
       </div>
     </section>
   );
