@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 
 const URL = process.env.URL || "http://localhost:3000";
 // "experience" is intentionally not rendered (PRD 07 §1); add it back if it returns.
-const SECTIONS = ["hero", "about", "services", "projects", "skills", "contact"];
+const SECTIONS = ["hero", "services", "projects", "skills", "contact"];
 const SHOT_DIR = process.env.SHOT_DIR || "/tmp";
 
 const browser = await chromium.launch();
@@ -61,9 +61,6 @@ const readingZone = (page) =>
       if (!el || el.closest("script, style, noscript, [aria-hidden='true']")) continue;
       // Scenes are staged on purpose and audited by scripts/scene-audit.mjs (M4/M5').
       if (el.closest("[data-scene]")) continue;
-      // Hero "Scroll" hint: decorative, scrubbed to 0 on purpose (PRD 07 §13.2, F5);
-      // it sits at the bottom of the tall hero, so it crosses the zone while invisible.
-      if (el.closest("#hero") && el.classList.contains("eyebrow") && t.nodeValue.trim() === "Scroll") continue;
       const r = el.getBoundingClientRect();
       const mid = r.top + r.height / 2;
       if (r.height === 0 || mid < vh * 0.2 || mid > vh * 0.8) continue;

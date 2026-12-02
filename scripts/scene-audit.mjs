@@ -1,4 +1,4 @@
-// Scene audit (PRD 08 §3.4): proves M1-M5', M8, M9 for every element carrying data-scene.
+// Scene audit (PRD 08 §3.4): proves M1-M5', M8, M9 for every element carrying data-scene, plus H1 (Hero exit scene, docs/10).
 //   node scripts/scene-audit.mjs [--viewport=1280x800,375x812] [--runs=default,no-smooth]
 //                                [--quick: 1280x800, default run only, for iteration; full mode is the default]
 //                                [--inject=file.js] [--out=dir] [--strict-focus] [--parallel=2]
@@ -362,7 +362,7 @@ async function auditLinks(page, vp, ctx) {
   const mobile = vp.width < 768;
   const targets = [
     ["Nav logo", "header a[href='#hero']", "#hero"],
-    ...["about", "services", "projects", "skills", "contact"].map((id) => [`Nav ${id}`, `header a[href='#${id}']:visible`, `#${id}`]),
+    ...["services", "projects", "skills", "contact"].map((id) => [`Nav ${id}`, `header a[href='#${id}']:visible`, `#${id}`]),
     ["Hero CTA 'View my work'", "#hero a[href='#projects']", "#projects"],
     ["Hero CTA 'Start a conversation'", "#hero a[href='#contact']", "#contact"],
     ["Services 'Let's talk'", "#services a[href='#contact']", "#contact"],
@@ -431,12 +431,49 @@ async function auditConversion(page, vp, ctx) {
   for (const b of seen.values()) fail(ctx, "M9", `${b.zone} "${b.text}" first seen at scrollY ${b.y}: ${b.reasons.join("; ")}`);
 }
 
+/**
+ * H1 (docs/10 §7.3): Hero exit scene. Only the portrait + glow wrappers move (text/CTAs are M9).
+ * Skipped unless the scene is built (reduced motion / short viewports stay static at p = 0).
+ */
+async function auditHeroExit(page, vp, ctx) {
+  const read = () =>
+    page.evaluate(() => {
+      const p = document.querySelector("[data-hero-portrait]");
+      const g = document.querySelector("[data-hero-glow]");
+      const hero = document.getElementById("hero");
+      if (!p || !g || !hero) return null;
+      const cp = getComputedStyle(p), cg = getComputedStyle(g);
+      return { live: hero.hasAttribute("data-hero-live"), h: hero.getBoundingClientRect().height, po: +cp.opacity, pt: cp.transform, go: +cg.opacity };
+    });
+  await jump(page, 0);
+  const top = await read();
+  if (!top) return fail(ctx, "H1", "hero portrait or glow wrapper not found");
+  if (!top.live) return log("\n  H1 hero exit scene not built at this viewport (static, p = 0): skipped");
+  const samples = [];
+  for (const f of [0, 0.3, 0.6, 0.9, 1]) {
+    await jump(page, f * top.h);
+    samples.push([f, await read()]);
+  }
+  await jump(page, 0);
+  await page.waitForTimeout(600); // observer easing (sync 0.35) may still be settling after a jump
+  const back = await read();
+  const at = (f) => samples.find(([x]) => x === f)[1];
+  const bad = [];
+  if (at(0).po !== 1 || at(0).go !== 1) bad.push("p 0: portrait/glow not fully opaque");
+  if (at(0.3).po < 0.99) bad.push(`p 30%: portrait already fading (${at(0.3).po})`);
+  if (at(0.9).po > 0.01) bad.push(`p 90%: portrait not gone (${at(0.9).po}); it would paint over About`);
+  if (at(1).go > 0.35) bad.push(`p 100%: glow ${at(1).go} (expected ~0.3)`);
+  if (back.po !== 1 || back.go !== 1) bad.push(`scroll back to top: portrait ${back.po} / glow ${back.go} not restored`);
+  log(`\n  H1 hero exit: portrait opacity ${samples.map(([f, s]) => `${f * 100}%=${s.po.toFixed(2)}`).join(" ")}, back=${back.po}; ${bad.length} violation(s)`);
+  for (const b of bad) fail(ctx, "H1", b);
+}
+
 async function auditRun(browser, vp, run, ref) {
   const ctx = `${vp.width}x${vp.height} ${run.name}`;
   log(`\n=== ${ctx} ===`);
   const { ctx: bctx, page, errors } = await newPage(browser, vp, { reducedMotion: "no-preference", noSmooth: run.noSmooth });
   if (INJECT) await page.evaluate(`(() => {${INJECT}\n})()`);
-  await page.waitForTimeout(2800); // Hero entrance (stagger + 1.1 s) must be over before sampling
+  await page.waitForTimeout(2800); // Hero CSS entrance (<= 1.6 s) must be over before sampling
   await jump(page, 0);
 
   const all = await page.evaluate(() => window.__audit.sceneNames());
@@ -455,6 +492,7 @@ async function auditRun(browser, vp, run, ref) {
     await jump(page, m.max);
     await checkParity(page, ref, "page bottom", ctx);
     for (const n of names) await auditScene(page, n, vp, ref, ctx);
+    await auditHeroExit(page, vp, ctx);
     await auditConversion(page, vp, ctx);
     await auditLinks(page, vp, ctx);
   }

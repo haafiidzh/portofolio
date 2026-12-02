@@ -141,8 +141,9 @@
     const sc = getComputedStyle(el).scale;
     return sc !== "none" && sc !== "1";
   };
-  /** splitText `accessible: true` copy: a visually-hidden 1px span; screen-reader only, not a visible IU. */
-  const isSrCopy = (el) => el.tagName === "SPAN" && el.style.position === "absolute" && el.style.width === "1px" && el.style.height === "1px";
+  /** splitText `accessible: true` copy or a Tailwind `.sr-only` span (Hero h1 comma): visually hidden, screen-reader only, not a visible IU. */
+  const isSrCopy = (el) =>
+    el.tagName === "SPAN" && (el.classList.contains("sr-only") || (el.style.position === "absolute" && el.style.width === "1px" && el.style.height === "1px"));
 
   /** The block that owns a split-text SR copy is the text IU; its aria-hidden words carry the colour. */
   const srCopyOf = (el) => [...el.children].find(isSrCopy);
@@ -438,10 +439,10 @@
 
   // ---------- settle ----------
   const settleRoots = () => [
-    ...document.querySelectorAll("[data-scene], #hero [data-hero], #contact, header"),
+    ...document.querySelectorAll("[data-scene], #hero [data-hero], [data-hero-portrait], [data-hero-glow], #contact, header"),
   ];
   const styleSig = () => settleRoots()
-    // HTML only: the Hero ambient SVG loops forever and would never settle.
+    // HTML only: SVG children (ambient loops) would never settle.
     .map((r) => [r, ...r.querySelectorAll("[style]")].filter((n) => n instanceof HTMLElement).map((n) => n.getAttribute("style") || "").join("|"))
     .join("||");
   /** 2 rAF, then wait until inline styles of scene/zone elements are unchanged for stableMs (cap maxMs). */
